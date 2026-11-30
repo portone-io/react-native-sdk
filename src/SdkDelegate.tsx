@@ -158,21 +158,28 @@ function onShouldStartLoadWithRequest<Response>(
       )
       const redirectUrl =
         scheme != null ? `${scheme}:${withoutIntent}` : withoutIntent
-      const playUrl = `market://details?id=${packageName}`
-      marketIfFail(redirectUrl, playUrl)
+      marketIfFail(redirectUrl, storeUrl(scheme, packageName))
       return false
     }
     default: {
-      if (protocol in appScheme) {
-        const marketUrl =
-          Platform.OS === 'android'
-            ? `market://details?id=${appScheme[protocol]?.android}`
-            : `itms-apps://apps.apple.com/app/${appScheme[protocol]?.ios}`
-        marketIfFail(url, marketUrl)
-      } else openURL(url)
+      marketIfFail(url, storeUrl(protocol))
       return false
     }
   }
+}
+
+function storeUrl(
+  scheme: string | undefined,
+  packageName?: string
+): string | undefined {
+  const app = scheme != null ? appScheme[scheme] : undefined
+  if (Platform.OS === 'android') {
+    const id = packageName ?? app?.android
+    return id != null ? `market://details?id=${id}` : undefined
+  }
+  return app?.ios != null
+    ? `itms-apps://apps.apple.com/app/${app.ios}`
+    : undefined
 }
 
 function sdkDelegateHtml(method: string, requestObject: object): string {
@@ -427,7 +434,8 @@ function openURL(url: string) {
   })
 }
 
-async function marketIfFail(link: string, market: string) {
+async function marketIfFail(link: string, market: string | undefined) {
+  if (market == null) return openURL(link)
   try {
     return await Linking.openURL(link)
   } catch {
