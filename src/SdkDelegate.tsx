@@ -85,12 +85,23 @@ function onMessage<Response, ErrorType>(
   onComplete?: (response: Response) => void
 ) {
   trace('onMessage', { data: message.nativeEvent.data })
-  const data = JSON.parse(message.nativeEvent.data)
+  const data = parseMessage(message.nativeEvent.data)
+  if (data == null) return
   if ('response' in data) {
-    onComplete?.(data.response)
+    onComplete?.(data.response as Response)
   } else if ('error' in data) {
     onError?.(toError(data.error) as ErrorType)
   }
+}
+
+function parseMessage(data: string): object | undefined {
+  let parsed: unknown
+  try {
+    parsed = JSON.parse(data)
+  } catch {
+    return undefined
+  }
+  return typeof parsed === 'object' && parsed !== null ? parsed : undefined
 }
 
 function onShouldStartLoadWithRequest<Response>(
