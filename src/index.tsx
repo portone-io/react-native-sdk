@@ -34,7 +34,7 @@ export const PaymentUI: SdkUIDelegate<
   LoadPaymentUIRequest,
   PaymentResponse,
   LoadPaymentUIError
->('loadPaymentUI', 'Payment')
+>('loadPaymentUI', 'Payment', 'updateLoadPaymentUIRequest')
 
 export type IssueBillingKeyUIController =
   PortOneUIController<LoadIssueBillingKeyUIRequest>
@@ -47,7 +47,11 @@ export const IssueBillingKeyUI: SdkUIDelegate<
   LoadIssueBillingKeyUIRequest,
   IssueBillingKeyResponse,
   LoadIssueBillingKeyUIError
->('loadIssueBillingKeyUI', 'IssueBillingKey')
+>(
+  'loadIssueBillingKeyUI',
+  'IssueBillingKey',
+  'updateLoadIssueBillingKeyUIRequest'
+)
 
 export const IssueBillingKeyAndPay: SdkDelegate<
   IssueBillingKeyAndPayRequest,

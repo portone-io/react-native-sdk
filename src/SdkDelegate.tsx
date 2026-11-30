@@ -332,7 +332,8 @@ export function createSdkUIDelegate<
   ErrorType = Error,
 >(
   method: string,
-  callbackPrefix: string
+  callbackPrefix: string,
+  updateMethod: string
 ): SdkUIDelegate<Request, Response, PortOneUIController<Request>, ErrorType> {
   return forwardRef<
     PortOneUIController<Request>,
@@ -362,8 +363,12 @@ export function createSdkUIDelegate<
           },
           updateRequest(newRequest: Request) {
             trace('updateRequest', { newRequest })
+            const requestObject = {
+              ...newRequest,
+              redirectUrl: 'portone://blank',
+            }
             webview.current?.injectJavaScript(
-              `PortOne.updateLoadPaymentUIRequest(${JSON.stringify(newRequest)});`
+              `PortOne[${JSON.stringify(updateMethod)}](${JSON.stringify(requestObject)});`
             )
           },
         }),
