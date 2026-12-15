@@ -168,18 +168,16 @@ function onShouldStartLoadWithRequest<Response>(
   }
 }
 
-function storeUrl(
-  scheme: string | undefined,
-  packageName?: string
-): string | undefined {
+function storeUrl(scheme?: string, packageName?: string) {
   const app = scheme != null ? appScheme[scheme] : undefined
+
   if (Platform.OS === 'android') {
-    const id = packageName ?? app?.android
-    return id != null ? `market://details?id=${id}` : undefined
+    const id = packageName?.trim() || app?.android?.trim()
+    return id ? `market://details?id=${id}` : undefined
   }
-  return app?.ios != null
-    ? `itms-apps://apps.apple.com/app/${app.ios}`
-    : undefined
+
+  const id = app?.ios?.trim()
+  return id ? `itms-apps://apps.apple.com/app/${id}` : undefined
 }
 
 function sdkDelegateHtml(method: string, requestObject: object): string {
