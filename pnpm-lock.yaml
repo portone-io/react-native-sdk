@@ -224,8 +224,8 @@ importers:
         specifier: ^2.2.4
         version: 2.2.4
       '@expo/config-plugins':
-        specifier: ~58.0.14
-        version: 58.0.14(supports-color@8.1.1)(typescript@7.0.2)
+        specifier: ~59.0.0
+        version: 59.0.2(supports-color@8.1.1)(typescript@7.0.2)
       '@react-native/typescript-config':
         specifier: 0.88.1
         version: 0.88.1
@@ -998,20 +998,20 @@ packages:
     os: [darwin, linux, win32, android]
     hasBin: true
 
-  '@expo/config-plugins@58.0.14':
-    resolution: {integrity: sha512-2R96Wy16bE3tty+LibRcYQf/0EuX1UvlmdlQfcsE1YuGiBzjAAX0pUATzys+J8+V7iSmohRITAWNOrjR/42yFQ==}
+  '@expo/config-plugins@59.0.2':
+    resolution: {integrity: sha512-idFEJl47NLRahuzZSdckKP2KjRVB64r6MOJslqL3a33HwUymEBPuYhB5tbFEx9967jG0vLv6gECUMtWMhEdoXw==}
 
-  '@expo/config-types@58.0.3':
-    resolution: {integrity: sha512-wyfrwkTT/hQHzwyqkXkngKxoOa8L6ovsTP4h/UukS1mTmssee5et6HOPoN5RtawdJPnm5JO28f//C/wXlpka8Q==}
+  '@expo/config-types@59.0.2':
+    resolution: {integrity: sha512-LqbrCmn62wblvDoWmHt4ZE06jpLBn19NjDaJ5XX9c7zDluZGL9Krh9aGGN2PmdCn7YZOHpPn0zmd6L855C3T+w==}
 
-  '@expo/json-file@11.2.1':
-    resolution: {integrity: sha512-UPhKoFCj8BcwgLB1rKQ1CuR/REITnZLiqxHEHOeH1tPsdXcHGtUDh0P5bLbr7oU0nKVdtJ5rzyKx8jniMQdESQ==}
+  '@expo/json-file@11.3.0':
+    resolution: {integrity: sha512-ImHEymCdKQ3ei8oOw+2Z6TtOMBQyZ38wJrOg3Kzhe8/te87jrVNDfXIF7eFG0HyB3lhJlMR/piKwyHcY7Di3TA==}
 
-  '@expo/plist@0.10.2':
-    resolution: {integrity: sha512-kaCDdGLtezkt5s1w7iCaISNJ+RkNac/1yBYYE8XyXLSJu3czGHZKzJGQ8fFOrpEGm6GdlIHFpzVeiF01ZVyHyg==}
+  '@expo/plist@0.11.0':
+    resolution: {integrity: sha512-fjimEqNalouMk5ygNkEC/u2SX2Vn4AYnpr1kUa+f8NLaxPjlcxcrUOg1ZAd26dvhVE92dtpv7h+FsbW+vNq/rQ==}
 
-  '@expo/require-utils@58.0.6':
-    resolution: {integrity: sha512-k9Ce7indjY3+nRBNT6wKw7NghN7pP6WhFnYNjuDiAypwjtVgaZHpD9fo0/g3/emDUpM6ebl8Ekz/teyUGfD9og==}
+  '@expo/require-utils@59.0.0':
+    resolution: {integrity: sha512-2uY+9LSB6JVChSvu88WiccTmOX6d/runnGTNkQtHowsylWfr49A4TaSnvOwfD/OWjwXPJp8PXHjsUfQmCtU8WA==}
     peerDependencies:
       typescript: ^5.0.0 || ^5.0.0-0 || ^6.0.0 || ^7.0.0
     peerDependenciesMeta:
@@ -3753,12 +3753,12 @@ snapshots:
 
   '@evilmartians/lefthook@2.2.4': {}
 
-  '@expo/config-plugins@58.0.14(supports-color@8.1.1)(typescript@7.0.2)':
+  '@expo/config-plugins@59.0.2(supports-color@8.1.1)(typescript@7.0.2)':
     dependencies:
-      '@expo/config-types': 58.0.3
-      '@expo/json-file': 11.2.1
-      '@expo/plist': 0.10.2
-      '@expo/require-utils': 58.0.6(supports-color@8.1.1)(typescript@7.0.2)
+      '@expo/config-types': 59.0.2
+      '@expo/json-file': 11.3.0
+      '@expo/plist': 0.11.0
+      '@expo/require-utils': 59.0.0(supports-color@8.1.1)(typescript@7.0.2)
       '@expo/sdk-runtime-versions': 1.0.1
       chalk: 4.1.2
       debug: 4.4.3(supports-color@8.1.1)
@@ -3771,19 +3771,19 @@ snapshots:
       - supports-color
       - typescript
 
-  '@expo/config-types@58.0.3': {}
+  '@expo/config-types@59.0.2': {}
 
-  '@expo/json-file@11.2.1':
+  '@expo/json-file@11.3.0':
     dependencies:
       '@babel/code-frame': 7.29.7
       json5: 2.2.3
 
-  '@expo/plist@0.10.2':
+  '@expo/plist@0.11.0':
     dependencies:
       '@xmldom/xmldom': 0.8.15
       xmlbuilder: 15.1.1
 
-  '@expo/require-utils@58.0.6(supports-color@8.1.1)(typescript@7.0.2)':
+  '@expo/require-utils@59.0.0(supports-color@8.1.1)(typescript@7.0.2)':
     dependencies:
       '@babel/code-frame': 7.29.7
       '@babel/core': 7.29.13(supports-color@8.1.1)
