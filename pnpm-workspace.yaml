@@ -22,7 +22,7 @@ blockExoticSubdeps: true
 engineStrict: true
 
 catalog:
-  '@changesets/cli': 3.1.0
+  '@changesets/cli': 3.2.0
   '@types/react': ~19.3.3
   react: 19.3.1
   react-native: 0.88.1
