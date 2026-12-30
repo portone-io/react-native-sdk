@@ -13,88 +13,34 @@ export type PaymentResponse = Pick<
 >
 
 // Both request_pay callbacks and redirects expose the mobile redirect fields.
-export function paymentResponse(
-  source: PaymentResponse | undefined,
-  expected: PaymentResponse = {}
-) {
-  if (!source) return undefined
+export function paymentResponse(source: PaymentResponse) {
   const response: PaymentResponse = {}
-  let hasResult = false
   for (const key of paymentKeys) {
     const value = source[key]
-    if (typeof value !== 'string') continue
-    response[key] = value
-    if (value && value !== expected[key]) hasResult = true
+    if (typeof value === 'string') response[key] = value
   }
   if (source.imp_uid === null) response.imp_uid = null
-  return hasResult ? response : undefined
+  return response
 }
-
-const resultKeys = [
-  'imp_uid',
-  'error_code',
-  'error_msg',
-  'success',
-  'imp_success',
-]
 
 export function isCompletionPath(url: string, redirect: string) {
   return url.split(/[?#]/, 1)[0] === redirect.split('?', 1)[0]
 }
 
-export function redirectResponse(
-  url: string,
-  redirect: string,
-  merchantUid?: string,
-  method: 'request_pay' | 'certification' = 'request_pay'
-) {
-  if (!isCompletionPath(url, redirect)) return undefined
-  const expected = parseQuery(queryOf(redirect))
+export function redirectResponse(url: string, redirect: string) {
+  const { state } = parseQuery(queryOf(redirect))
   const params = parseQuery(queryOf(url))
-  // The server can rewrite the merchant's query when it adds the result.
-  if (expected.state !== undefined && params.state !== expected.state)
-    return undefined
-  if (
-    merchantUid &&
-    params.merchant_uid !== undefined &&
-    params.merchant_uid !== merchantUid
-  )
-    return undefined
+  if (state !== undefined && params.state !== state) return undefined
+  return params
+}
 
-  if (method === 'request_pay') return paymentResponse(params, expected)
-
-  const fields: Record<string, unknown> = Object.create(null)
-  for (const [key, value] of Object.entries(params)) {
-    if (key === 'success' || key === 'imp_success') {
-      if (value === 'true' || value === 'false') fields[key] = value === 'true'
-    } else if (key === 'paid_at' || key === 'paid_amount') {
-      const number = Number(value)
-      if (
-        value.trim() &&
-        Number.isFinite(number) &&
-        (key !== 'paid_at' || Number.isInteger(number))
-      )
-        fields[key] = number
-    } else if (
-      key === 'custom_data' &&
-      (value.startsWith('{') || value.startsWith('['))
-    ) {
-      try {
-        fields[key] = JSON.parse(value)
-      } catch {
-        fields[key] = value
-      }
-    } else {
-      fields[key] = value
-    }
-  }
-  // A return URL's own query parameters are not a transaction result.
-  const hasResult = resultKeys.some(
-    (key) =>
-      params[key] !== expected[key] &&
-      (typeof fields[key] === 'boolean' || !!fields[key])
-  )
-  return hasResult ? fields : undefined
+export function certificationResponse(source: object) {
+  if (!('success' in source)) return source
+  const { success, ...fields } = source
+  if (typeof success === 'boolean') return source
+  if (success === 'true' || success === 'false')
+    return { ...fields, success: success === 'true' }
+  return fields
 }
 
 export function isAppReturn(url: string, scheme: string) {
@@ -122,11 +68,7 @@ export function niceTransferUrl(url: string, scheme: string) {
 
 // Inicis wraps the completion URL in the final iOS WebView navigation.
 // The earlier Linking event only brings the app to the foreground.
-export function inicisResponse(
-  url: string,
-  redirect: string,
-  merchantUid?: string
-) {
+export function inicisResponse(url: string, redirect: string) {
   const payload = url.slice(url.indexOf('://') + 3).replace(/^\?/, '')
   // Some versions escape the outer delimiters, but not the first "=".
   const query = payload.replace(
@@ -146,8 +88,7 @@ export function inicisResponse(
   if (!nested || !isCompletionPath(nested, redirect)) return undefined
   const response = redirectResponse(
     nested + (nested.includes('?') ? '&' : '?') + result.join('&'),
-    redirect,
-    merchantUid
+    redirect
   )
   if (!response?.imp_uid || !response.merchant_uid) return undefined
   return response

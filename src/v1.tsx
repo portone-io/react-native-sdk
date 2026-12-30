@@ -19,6 +19,7 @@ import {
 } from './SdkDelegate'
 import { sdkRedirectParseError } from './SdkError'
 import {
+  certificationResponse,
   inicisResponse,
   isAppReturn,
   isCompletionPath,
@@ -113,12 +114,16 @@ function delegate<Q extends V1Request | CertificationRequest, R>(
         if (
           merchantUid &&
           'merchant_uid' in response &&
-          response.merchant_uid &&
+          response.merchant_uid !== undefined &&
           response.merchant_uid !== merchantUid
         )
           return
         finished.current = true
-        onComplete?.(response as R)
+        const result =
+          method === 'request_pay'
+            ? paymentResponse(response)
+            : certificationResponse(response)
+        onComplete?.(result as R)
       }
 
       return (
@@ -160,8 +165,6 @@ function delegate<Q extends V1Request | CertificationRequest, R>(
               return fail(error)
             }
             if (message?.error) fail(message.error)
-            else if (method === 'request_pay')
-              complete(paymentResponse(message?.response))
             else complete(message?.response)
           }}
           onShouldStartLoadWithRequest={(event) => {
@@ -176,8 +179,8 @@ function delegate<Q extends V1Request | CertificationRequest, R>(
               let result
               try {
                 result = ownScheme
-                  ? inicisResponse(url, completionUrl, merchantUid)
-                  : redirectResponse(url, completionUrl, merchantUid, method)
+                  ? inicisResponse(url, completionUrl)
+                  : redirectResponse(url, completionUrl)
               } catch {
                 fail(sdkRedirectParseError())
                 return false
