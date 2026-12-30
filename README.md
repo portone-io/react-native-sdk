@@ -37,12 +37,12 @@ WebView를 처음 열 때 요청이 고정됩니다. 새 거래마다 다른 `ke
 
 ### V1 결제 응답
 
-`V1.Payment`의 `onComplete`는 리디렉션과 브라우저 SDK 콜백 모두
+`V1.Payment`의 `onComplete`에 전달되는 `PaymentResponse` 타입은
 [공식 리디렉션 문서](https://developers.portone.io/opi/ko/integration/start/v1/auth?v=v1)의
-`imp_uid`, `merchant_uid`, `error_code`, `error_msg` 중 수신한 항목만 전달합니다.
-`success`, `imp_success`, 결제 금액과 사용자 지정 쿼리는 응답에 포함되지 않습니다.
+`imp_uid`, `merchant_uid`, `error_code`, `error_msg` 네 필드를 제공합니다.
+SDK는 리디렉션 쿼리와 브라우저 SDK 콜백에서 받은 추가 필드도 전달합니다.
+리디렉션에는 가맹점이 설정한 쿼리 값도 포함될 수 있습니다.
 
-일반 리디렉션에서 네 항목이 모두 생략되면 `onComplete`에 빈 객체가 전달됩니다.
 실패 시 `error_code`와 `error_msg`를 확인하세요. 주문번호만 반환될 수 있고
 가상계좌는 입금 전에도 발급이 완료될 수 있습니다. 상품을 제공하기 전에 서버에서
 거래를 조회해 주문번호, 금액과 결제 상태를 확인하세요.

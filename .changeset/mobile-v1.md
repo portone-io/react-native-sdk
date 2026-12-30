@@ -4,7 +4,7 @@
 
 V1 지원을 추가합니다.
 
-`V1.Payment`의 `onComplete`는 리디렉션과 브라우저 SDK 콜백 모두 `imp_uid`, `merchant_uid`, `error_code`, `error_msg` 중 수신한 항목만 반환합니다. 최종 결제 상태는 서버에서 조회하세요.
+`V1.Payment`의 응답 타입은 `imp_uid`, `merchant_uid`, `error_code`, `error_msg`를 제공합니다. 리디렉션과 브라우저 SDK 콜백에서 받은 추가 필드도 `onComplete`에 전달합니다. 최종 결제 상태는 서버에서 조회하세요.
 
 V1 요청 시 가맹점이 지정한 `m_redirect_url`을 브라우저 SDK에 그대로 전달합니다.
 

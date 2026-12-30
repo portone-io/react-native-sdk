@@ -1,27 +1,10 @@
 import type { PaymentResponse as BrowserPaymentResponse } from '@portone/browser-sdk/v1'
 import { parseQuery, queryOf } from './parseQuery'
 
-const paymentKeys = [
-  'imp_uid',
-  'merchant_uid',
-  'error_code',
-  'error_msg',
-] as const
 export type PaymentResponse = Pick<
   BrowserPaymentResponse,
-  (typeof paymentKeys)[number]
+  'imp_uid' | 'merchant_uid' | 'error_code' | 'error_msg'
 >
-
-// Both request_pay callbacks and redirects expose the mobile redirect fields.
-export function paymentResponse(source: PaymentResponse) {
-  const response: PaymentResponse = {}
-  for (const key of paymentKeys) {
-    const value = source[key]
-    if (typeof value === 'string') response[key] = value
-  }
-  if (source.imp_uid === null) response.imp_uid = null
-  return response
-}
 
 export function isCompletionPath(url: string, redirect: string) {
   return url.split(/[?#]/, 1)[0] === redirect.split('?', 1)[0]
@@ -70,18 +53,17 @@ export function niceTransferUrl(url: string, scheme: string) {
 // The earlier Linking event only brings the app to the foreground.
 export function inicisResponse(url: string, redirect: string) {
   const payload = url.slice(url.indexOf('://') + 3).replace(/^\?/, '')
-  // Some versions escape the outer delimiters, but not the first "=".
-  const query = payload.replace(
-    /%26(?=(?:imp_uid|merchant_uid|error_code|error_msg|m_redirect_url)=)/gi,
-    '&'
-  )
+  // Legacy Inicis uses key=value%26key=value. With normal separators, %26 is data.
+  const query = payload.includes('&')
+    ? payload
+    : payload.replace(/%26(?=[\w.-]+=)/g, '&')
   const parts = query.split('&')
   const result: string[] = []
   let nested: string | undefined
   for (const part of parts) {
     if (part.startsWith('m_redirect_url=')) {
       nested = decodeURIComponent(part.slice('m_redirect_url='.length))
-    } else if (paymentKeys.some((key) => part.startsWith(key + '='))) {
+    } else {
       result.push(part)
     }
   }

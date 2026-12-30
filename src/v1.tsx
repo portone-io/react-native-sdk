@@ -24,7 +24,6 @@ import {
   isAppReturn,
   isCompletionPath,
   niceTransferUrl,
-  paymentResponse,
   type PaymentResponse,
   redirectResponse,
 } from './v1Response'
@@ -120,9 +119,9 @@ function delegate<Q extends V1Request | CertificationRequest, R>(
           return
         finished.current = true
         const result =
-          method === 'request_pay'
-            ? paymentResponse(response)
-            : certificationResponse(response)
+          method === 'certification'
+            ? certificationResponse(response)
+            : response
         onComplete?.(result as R)
       }
 
