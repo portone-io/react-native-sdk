@@ -38,6 +38,7 @@
     "!**/.*"
   ],
   "scripts": {
+    "test": "node --test",
     "typecheck": "tsc -p ./tsconfig.json",
     "lint": "oxlint",
     "format": "oxfmt",

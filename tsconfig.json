@@ -4,5 +4,5 @@
     "rootDir": ".",
     "types": []
   },
-  "exclude": ["lib"]
+  "exclude": ["lib", "test"]
 }

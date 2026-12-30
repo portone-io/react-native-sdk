@@ -12,6 +12,7 @@ import type {
   WebViewMessageEvent,
 } from 'react-native-webview/lib/WebViewTypes'
 import { appScheme } from './appScheme'
+import { type BrowserSdkLoadError, sdkScript } from './sdkScript'
 import { toError } from './toError'
 import { trace } from './trace'
 
@@ -51,13 +52,13 @@ type OverridableWebViewProps = Omit<
 export type SdkDelegateRef = PortOneController
 export type SdkDelegateProps<Request, Response, ErrorType = Error> = {
   request: DistributiveOmit<Request, 'requestUrl'>
-  onError?: (error: ErrorType) => void
+  onError?: (error: ErrorType | BrowserSdkLoadError) => void
   onComplete?: (response: Response) => void
 } & OverridableWebViewProps
 
 export type SdkUIDelegateProps<Request, Response, ErrorType = Error> = {
   request: DistributiveOmit<Request, 'requestUrl'>
-  onError?: (error: ErrorType) => void
+  onError?: (error: ErrorType | BrowserSdkLoadError) => void
   onComplete?: (response: Response) => void
 } & OverridableWebViewProps
 
@@ -187,16 +188,7 @@ function sdkDelegateHtml(method: string, requestObject: object): string {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 </head>
 <body>
-<script src="https://cdn.portone.io/v2/browser-sdk.js"></script>
-<script>
-  document.addEventListener('DOMContentLoaded', () => {
-    PortOne[${JSON.stringify(method)}](${JSON.stringify(requestObject)}).catch((e) => {
-      const error = e instanceof Error ? { ...e, message: e.message } : e
-      window.ReactNativeWebView.postMessage(JSON.stringify({ error }))
-    })
-  })
-</script>
-<body>
+${sdkScript(method, requestObject)}
 </body>
 </html>
 `
@@ -309,24 +301,7 @@ function sdkUIDelegateHtml(
 </head>
 <body>
 <div id="portone-ui-container" class="portone-ui-container"></div>
-<script src="https://cdn.portone.io/v2/browser-sdk.js"></script>
-<script>
-  document.addEventListener('DOMContentLoaded', () => {
-    document
-      .getElementById('portone-ui-container')
-      .setAttribute('data-portone-ui-type', ${JSON.stringify(uiType)})
-    PortOne[${JSON.stringify(method)}](
-      ${JSON.stringify(requestObject)},
-      {
-        on${callbackPrefix}Success: (response) => window.ReactNativeWebView.postMessage(JSON.stringify({ response })),
-        on${callbackPrefix}Fail: (error) => window.ReactNativeWebView.postMessage(JSON.stringify({ response: error })),
-      }
-    ).catch((e) => {
-      const error = e instanceof Error ? { ...e, message: e.message } : e
-      window.ReactNativeWebView.postMessage(JSON.stringify({ error }))
-    })
-  })
-</script>
+${sdkScript(method, requestObject, { uiType, callbackPrefix })}
 </body>
 `
 }
