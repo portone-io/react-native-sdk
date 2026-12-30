@@ -26,7 +26,6 @@ import {
   paymentResponse,
   type PaymentResponse,
   redirectResponse,
-  withoutResultParams,
 } from './v1Response'
 import { toError } from './toError'
 import {
@@ -69,9 +68,7 @@ function delegate<Q extends V1Request | CertificationRequest, R>(
       // Freeze the transaction for this mount. A parent render must not submit another order.
       const [{ redirect: completionUrl, source, merchantUid, transferScheme }] =
         useState(() => {
-          const redirect = withoutResultParams(
-            request.m_redirect_url?.trim() || baseUrl + 'done'
-          )
+          const redirect = request.m_redirect_url ?? baseUrl + 'done'
           const scheme =
             method === 'request_pay' &&
             'pay_method' in request &&

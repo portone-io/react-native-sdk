@@ -38,24 +38,6 @@ const resultKeys = [
   'imp_success',
 ]
 
-// Keep the original encoding and order of the merchant's other parameters.
-export function withoutResultParams(redirect: string) {
-  const index = redirect.indexOf('?')
-  if (index < 0 || redirect.includes('#')) return redirect
-  const pairs = redirect.slice(index + 1).split('&')
-  const kept = pairs.filter((pair) => {
-    try {
-      return !resultKeys.includes(decodeURIComponent(pair.split('=', 1)[0]!))
-    } catch {
-      // Leave malformed keys to the redirect parser, not the render path.
-      return true
-    }
-  })
-  if (kept.length === pairs.length) return redirect
-  const path = redirect.slice(0, index)
-  return kept.length ? path + '?' + kept.join('&') : path
-}
-
 export function isCompletionPath(url: string, redirect: string) {
   return url.split(/[?#]/, 1)[0] === redirect.split('?', 1)[0]
 }

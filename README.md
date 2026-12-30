@@ -59,8 +59,9 @@ WebView를 처음 열 때 요청이 고정됩니다. 새 거래마다 다른 `ke
 - iOS에서는 스마일페이 앱으로 로그인하도록 안내하세요.
   기존 `iamport-react-native`의 스마일페이 전용 쿠키 처리를 지원하지 않아
   WebView에서 웹 로그인이 제한될 수 있습니다.
-- 사용자 지정 `m_redirect_url`은 HTTP(S) URL을 사용하세요. SDK는 완료 URL의 경로와
-  지정한 `state`를 확인합니다. 다른 쿼리 값은 복귀 과정에서 바뀌거나 생략될 수 있습니다.
+- 사용자 지정 `m_redirect_url`은 HTTP(S) URL을 사용하세요. React Native SDK는 지정한 URL을
+  브라우저 SDK에 그대로 전달합니다. 복귀 시에는 완료 URL의 경로와 지정한 `state`를 확인합니다.
+  다른 쿼리 값은 복귀 과정에서 바뀌거나 생략될 수 있습니다.
   응답에 `merchant_uid`가 있으면 요청의 주문번호와 비교합니다.
 
 ### V1·V2 리디렉션 쿼리
