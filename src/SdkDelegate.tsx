@@ -12,7 +12,8 @@ import type {
   WebViewMessageEvent,
 } from 'react-native-webview/lib/WebViewTypes'
 import { appScheme } from './appScheme'
-import type { SdkError } from './SdkError'
+import { parseQuery, queryOf } from './parseQuery'
+import { type SdkError, sdkRedirectParseError } from './SdkError'
 import { sdkScript } from './sdkScript'
 import { toError } from './toError'
 import { trace } from './trace'
@@ -106,11 +107,28 @@ function parseMessage(data: string): object | undefined {
   return typeof parsed === 'object' && parsed !== null ? parsed : undefined
 }
 
-function onShouldStartLoadWithRequest<Response>(
+export function onShouldStartLoadWithRequest<Response>(
   request: ShouldStartLoadRequest,
-  onComplete?: (response: Response) => void
+  {
+    onComplete,
+    onError,
+    onLaunchFailure,
+  }: {
+    onComplete?: (response: Response) => void
+    onError?: (error: SdkError) => void
+    onLaunchFailure?: (error: unknown) => void
+  }
 ) {
-  trace('onShouldStartLoadWithRequest', { request })
+  function launch(link: string, market?: string) {
+    marketIfFail(link, market).catch((error) => {
+      if (onLaunchFailure) onLaunchFailure(error)
+      else
+        console.warn(
+          '[@portone/react-native-sdk] 외부 앱을 열지 못했습니다.',
+          error
+        )
+    })
+  }
   const url = request.url
   const protocol = url.split(':', 2)[0]!
   switch (protocol) {
@@ -120,23 +138,20 @@ function onShouldStartLoadWithRequest<Response>(
       const host = url.slice(protocol.length + 3).split('/', 2)[0]
       // Native Module로 일반화 필요
       if (host === 'gcash.onelink.me' && Platform.OS === 'android') {
-        openURL(url)
+        launch(url)
         return false
       }
       return true
     }
     case 'portone': {
-      const [, search] = url.split('?', 2)
-      const args =
-        search?.split('&')?.flatMap((param) => {
-          const [key, value] = param.split('=', 2)
-          if (key != null && value != null) {
-            return [[decodeURIComponent(key), decodeURIComponent(value)]]
-          } else {
-            return []
-          }
-        }) ?? []
-      onComplete?.(Object.fromEntries(args) as Response)
+      let response
+      try {
+        response = parseQuery(queryOf(url))
+      } catch {
+        onError?.(sdkRedirectParseError())
+        return false
+      }
+      onComplete?.(response as Response)
       return false
     }
     case 'intent': {
@@ -159,12 +174,14 @@ function onShouldStartLoadWithRequest<Response>(
         hashIndex === -1 ? undefined : hashIndex
       )
       const redirectUrl =
-        scheme != null ? `${scheme}:${withoutIntent}` : withoutIntent
-      marketIfFail(redirectUrl, storeUrl(scheme, packageName))
+        scheme && withoutIntent.startsWith('//')
+          ? `${scheme}:${withoutIntent}`
+          : withoutIntent
+      launch(redirectUrl, storeUrl(scheme, packageName))
       return false
     }
     default: {
-      marketIfFail(url, storeUrl(protocol))
+      launch(url, storeUrl(protocol))
       return false
     }
   }
@@ -259,7 +276,7 @@ export function createSdkDelegate<
           }}
           onMessage={(event) => onMessage(event, onError, onComplete)}
           onShouldStartLoadWithRequest={(event) =>
-            onShouldStartLoadWithRequest(event, onComplete)
+            onShouldStartLoadWithRequest(event, { onComplete, onError })
           }
           onLoadProgress={(event) => setCanGoBack(event.nativeEvent.canGoBack)}
           allowsBackForwardNavigationGestures={
@@ -390,7 +407,7 @@ export function createSdkUIDelegate<
           }}
           onMessage={(event) => onMessage(event, onError, onComplete)}
           onShouldStartLoadWithRequest={(event) =>
-            onShouldStartLoadWithRequest(event, onComplete)
+            onShouldStartLoadWithRequest(event, { onComplete, onError })
           }
           onLoadProgress={(event) => setCanGoBack(event.nativeEvent.canGoBack)}
           allowsBackForwardNavigationGestures={
@@ -403,22 +420,12 @@ export function createSdkUIDelegate<
   )
 }
 
-function openURL(url: string) {
-  return Linking.openURL(url).catch((error) => {
-    console.warn(
-      '[@portone/react-native-sdk] 외부 앱을 열지 못했습니다.',
-      url,
-      error
-    )
-  })
-}
-
 async function marketIfFail(link: string, market: string | undefined) {
-  if (market == null) return openURL(link)
   try {
     return await Linking.openURL(link)
-  } catch {
-    trace('marketFallback', { link, market })
-    return openURL(market)
+  } catch (error) {
+    if (!market) throw error
+    trace('marketFallback', { market })
+    return Linking.openURL(market)
   }
 }

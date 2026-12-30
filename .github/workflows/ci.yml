@@ -46,5 +46,8 @@ jobs:
       - name: Check formatting
         run: pnpm format:check
 
+      - name: Test V1 and V2 redirects
+        run: pnpm test
+
       - name: Typecheck files
         run: pnpm typecheck
