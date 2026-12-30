@@ -92,28 +92,6 @@ import {
 [React Native Expo 포트원 샘플 프로젝트](https://github.com/portone-io/portone-sample/tree/main/react-native-expo)를
 참고하실 수 있습니다.
 
-### 브라우저 SDK 로드 실패 처리
-
-WebView에서 브라우저 SDK를 불러오지 못하면 모든 컴포넌트의 `onError`에서
-`error.code`가 `'BrowserSdkLoadFailed'`인 오류를 받을 수 있습니다.
-이 경우 요청이 시작되지 않았으므로 사용자에게 재시도를 안내할 수 있습니다.
-
-TypeScript에서 `onError`의 매개변수 타입을 직접 지정하는 경우 기존 오류
-타입에 `BrowserSdkLoadError`를 추가합니다.
-
-```ts
-import type { PaymentError } from '@portone/browser-sdk/v2'
-import type { BrowserSdkLoadError } from '@portone/react-native-sdk'
-
-function onError(error: PaymentError | BrowserSdkLoadError) {
-  if (error.code === 'BrowserSdkLoadFailed') {
-    // 사용자에게 재시도를 안내합니다.
-    return
-  }
-  // 여기서 error는 PaymentError입니다.
-}
-```
-
 ---
 
 Made with
