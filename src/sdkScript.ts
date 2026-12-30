@@ -1,9 +1,9 @@
 export type SdkLoadError = Error & {
-  code: 'BrowserSdkLoadFailed'
+  code: 'SdkLoadFailed'
 }
 
 const sdkLoadError: Pick<SdkLoadError, 'code' | 'message'> = {
-  code: 'BrowserSdkLoadFailed',
+  code: 'SdkLoadFailed',
   message: '포트원 브라우저 SDK를 불러오지 못했습니다.',
 }
 
