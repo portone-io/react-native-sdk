@@ -1,10 +1,4 @@
-import type { SdkError } from './SdkError'
-
-const sdkLoadError = {
-  __portOneErrorType: 'SdkError',
-  code: 'SdkLoadFailed',
-  message: '포트원 브라우저 SDK를 불러오지 못했습니다.',
-} satisfies Pick<SdkError, '__portOneErrorType' | 'code' | 'message'>
+import { sdkLoadError } from './SdkError'
 
 export function sdkScript(
   method: string,
@@ -27,7 +21,7 @@ export function sdkScript(
 <script>
   document.addEventListener('DOMContentLoaded', async () => {
     const send = (data) => window.ReactNativeWebView.postMessage(JSON.stringify(data))
-    if (!window.PortOne) {
+    if (!window.PortOne || typeof ${sdkMethod} !== 'function') {
       send({ error: ${JSON.stringify(sdkLoadError)} })
       return
     }

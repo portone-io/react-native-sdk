@@ -1,6 +1,75 @@
 # PortOne SDK for React Native
 
-React Native 환경에서 포트원 V2 결제 시스템에 연동하기 위한 SDK입니다.
+React Native 환경에서 포트원 V1·V2 결제 시스템에 연동하기 위한 SDK입니다.
+
+## V1과 V2 함께 사용하기
+
+`@portone/browser-sdk/v1`을 제공하는 브라우저 패키지가 필요합니다.
+로컬 개발 시 `browser-sdk/packages/browser-sdk`에서 빌드한 패키지를 연결하세요.
+기존 기본 import 경로와 `/v2`는 같은 V2 API를 제공합니다.
+
+```tsx
+import * as V1 from '@portone/react-native-sdk/v1'
+import * as V2 from '@portone/react-native-sdk/v2'
+
+;<V1.Payment
+  key={orderId}
+  userCode={userCode}
+  request={{
+    channelKey,
+    merchant_uid: orderId,
+    amount: 1000,
+    name: '주문',
+    pay_method: 'card',
+    app_scheme: 'myapp',
+  }}
+  onComplete={handleResponse}
+  onError={handleError}
+/>
+```
+
+`iamport-react-native`의 `IMP.Payment`와 `IMP.Certification`은 각각 `V1.Payment`와
+`V1.Certification`으로 옮깁니다. `data` 대신 `request`, `callback` 대신 `onComplete`를 사용합니다.
+빌링키 요청은 `V1.Payment`에 `customer_uid`를 포함한 해당 거래의 요청 타입을 전달합니다.
+WebView를 처음 열 때 요청이 고정됩니다. 새 거래마다 다른 `key`를 사용하고 앱에는 복귀 스킴을 등록하세요.
+
+`tierCode`를 함께 지정하면 에이전시로 초기화합니다. 팝업은 지원하지 않으며 모바일 완료 URL은 SDK가 기본으로 채웁니다.
+
+### V1 결제 응답
+
+`V1.Payment`의 `onComplete`에 전달되는 `PaymentResponse` 타입은
+[공식 리디렉션 문서](https://developers.portone.io/opi/ko/integration/start/v1/auth?v=v1)의
+`imp_uid`, `merchant_uid`, `error_code`, `error_msg` 네 필드를 제공합니다.
+SDK는 리디렉션 쿼리와 브라우저 SDK 콜백에서 받은 추가 필드도 전달합니다.
+리디렉션에는 가맹점이 설정한 쿼리 값도 포함될 수 있습니다.
+
+실패 시 `error_code`와 `error_msg`를 확인하세요. 주문번호만 반환될 수 있고
+가상계좌는 입금 전에도 발급이 완료될 수 있습니다. 상품을 제공하기 전에 서버에서
+거래를 조회해 주문번호, 금액과 결제 상태를 확인하세요.
+
+### V1 결제 앱 복귀와 채널 선택
+
+- `userCode`에는 V1 가맹점 식별코드를 사용합니다. 상점 ID와 구분하세요.
+  채널은 `request.channelKey`로 지정합니다. 기존 `pg` 방식도 사용할 수 있습니다.
+- 외부 앱은 직접 실행하므로 결제 앱 목록을 `LSApplicationQueriesSchemes`나
+  `<queries>`에 등록할 필요가 없습니다. 가맹점 앱의 복귀 스킴은 등록하고
+  `app_scheme`에 같은 값을 전달하세요.
+- NICE와 이니시스 실시간 계좌이체에는 `pay_method: 'trans'`를 사용하세요.
+  NICE 구모듈은 BankPay 복귀 링크가 React Native `Linking`의 `url` 이벤트로 전달되어야 합니다.
+  iOS 이니시스는 앱 복귀 후 최종 화면의 안내에 따라 진행해야 콜백이 호출됩니다.
+- iOS에서는 스마일페이 앱으로 로그인하도록 안내하세요.
+  기존 `iamport-react-native`의 스마일페이 전용 쿠키 처리를 지원하지 않아
+  WebView에서 웹 로그인이 제한될 수 있습니다.
+- 사용자 지정 `m_redirect_url`은 HTTP(S) URL을 사용하세요. React Native SDK는 지정한 URL을
+  브라우저 SDK에 그대로 전달합니다. 복귀 시에는 완료 URL의 경로를 확인합니다.
+  SDK는 응답의 `state`와 `merchant_uid`를 요청 값과 비교하지 않습니다.
+
+### V1·V2 리디렉션 쿼리
+
+SDK는 쿼리의 키와 값을 한 번만 디코딩합니다. `+`와 `%20`은 공백으로, `%2B`는 `+`로 읽습니다.
+값에 포함된 `=`와 `?`는 보존하고 `#` 뒤의 프래그먼트는 제외합니다.
+같은 키가 여러 번 나오면 마지막 값을 사용합니다. 인코딩이 잘못된 경우 `onError`를 호출합니다.
+V1 본인인증에서는 `success`의 `true`와 `false`를 불리언으로 변환하고 나머지 쿼리 값은 문자열로 전달합니다.
 
 ## 의존성
 
