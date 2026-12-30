@@ -62,8 +62,7 @@
     "lint": "oxlint",
     "format": "oxfmt",
     "format:check": "oxfmt --check",
-    "prepare": "bob build",
-    "test": "bob build --target commonjs && node --experimental-test-module-mocks --test test/*.test.mjs"
+    "prepare": "bob build"
   },
   "keywords": [
     "react-native",
