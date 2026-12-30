@@ -12,7 +12,8 @@ import type {
   WebViewMessageEvent,
 } from 'react-native-webview/lib/WebViewTypes'
 import { appScheme } from './appScheme'
-import { type SdkError, sdkScript } from './sdkScript'
+import type { SdkError } from './SdkError'
+import { sdkScript } from './sdkScript'
 import { toError } from './toError'
 import { trace } from './trace'
 

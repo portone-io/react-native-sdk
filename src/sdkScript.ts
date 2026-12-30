@@ -1,11 +1,10 @@
-export type SdkError = Error & {
-  code: 'SdkLoadFailed'
-}
+import type { SdkError } from './SdkError'
 
-const sdkLoadError: Pick<SdkError, 'code' | 'message'> = {
+const sdkLoadError = {
+  __portOneErrorType: 'SdkError',
   code: 'SdkLoadFailed',
   message: '포트원 브라우저 SDK를 불러오지 못했습니다.',
-}
+} satisfies Pick<SdkError, '__portOneErrorType' | 'code' | 'message'>
 
 export function sdkScript(
   method: string,

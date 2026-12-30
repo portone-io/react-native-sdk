@@ -92,4 +92,4 @@ export const Payment: SdkDelegate<
 )
 
 export type { PortOneController } from './SdkDelegate'
-export type { SdkError } from './sdkScript'
+export { type SdkError, isSdkError } from './SdkError'
