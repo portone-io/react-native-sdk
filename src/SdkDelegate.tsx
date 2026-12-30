@@ -12,7 +12,7 @@ import type {
   WebViewMessageEvent,
 } from 'react-native-webview/lib/WebViewTypes'
 import { appScheme } from './appScheme'
-import { type BrowserSdkLoadError, sdkScript } from './sdkScript'
+import { type SdkLoadError, sdkScript } from './sdkScript'
 import { toError } from './toError'
 import { trace } from './trace'
 
@@ -52,13 +52,13 @@ type OverridableWebViewProps = Omit<
 export type SdkDelegateRef = PortOneController
 export type SdkDelegateProps<Request, Response, ErrorType = Error> = {
   request: DistributiveOmit<Request, 'requestUrl'>
-  onError?: (error: ErrorType | BrowserSdkLoadError) => void
+  onError?: (error: ErrorType | SdkLoadError) => void
   onComplete?: (response: Response) => void
 } & OverridableWebViewProps
 
 export type SdkUIDelegateProps<Request, Response, ErrorType = Error> = {
   request: DistributiveOmit<Request, 'requestUrl'>
-  onError?: (error: ErrorType | BrowserSdkLoadError) => void
+  onError?: (error: ErrorType | SdkLoadError) => void
   onComplete?: (response: Response) => void
 } & OverridableWebViewProps
 

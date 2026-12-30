@@ -1,8 +1,8 @@
-export type BrowserSdkLoadError = Error & {
+export type SdkLoadError = Error & {
   code: 'BrowserSdkLoadFailed'
 }
 
-const browserSdkLoadError: Pick<BrowserSdkLoadError, 'code' | 'message'> = {
+const sdkLoadError: Pick<SdkLoadError, 'code' | 'message'> = {
   code: 'BrowserSdkLoadFailed',
   message: '포트원 브라우저 SDK를 불러오지 못했습니다.',
 }
@@ -29,7 +29,7 @@ export function sdkScript(
   document.addEventListener('DOMContentLoaded', async () => {
     const send = (data) => window.ReactNativeWebView.postMessage(JSON.stringify(data))
     if (!window.PortOne) {
-      send({ error: ${JSON.stringify(browserSdkLoadError)} })
+      send({ error: ${JSON.stringify(sdkLoadError)} })
       return
     }
     try {
