@@ -10,11 +10,8 @@ export function isCompletionPath(url: string, redirect: string) {
   return url.split(/[?#]/, 1)[0] === redirect.split('?', 1)[0]
 }
 
-export function redirectResponse(url: string, redirect: string) {
-  const { state } = parseQuery(queryOf(redirect))
-  const params = parseQuery(queryOf(url))
-  if (state !== undefined && params.state !== state) return undefined
-  return params
+export function redirectResponse(url: string) {
+  return parseQuery(queryOf(url))
 }
 
 export function certificationResponse(source: object) {
@@ -69,9 +66,8 @@ export function inicisResponse(url: string, redirect: string) {
   }
   if (!nested || !isCompletionPath(nested, redirect)) return undefined
   const response = redirectResponse(
-    nested + (nested.includes('?') ? '&' : '?') + result.join('&'),
-    redirect
+    nested + (nested.includes('?') ? '&' : '?') + result.join('&')
   )
-  if (!response?.imp_uid || !response.merchant_uid) return undefined
+  if (!response.imp_uid) return undefined
   return response
 }

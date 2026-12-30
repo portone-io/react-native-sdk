@@ -66,8 +66,8 @@ function delegate<Q extends V1Request | CertificationRequest, R>(
         [canGoBack]
       )
       // Freeze the transaction for this mount. A parent render must not submit another order.
-      const [{ redirect: completionUrl, source, merchantUid, transferScheme }] =
-        useState(() => {
+      const [{ redirect: completionUrl, source, transferScheme }] = useState(
+        () => {
           const redirect = request.m_redirect_url ?? baseUrl + 'done'
           const scheme =
             method === 'request_pay' &&
@@ -78,11 +78,11 @@ function delegate<Q extends V1Request | CertificationRequest, R>(
           const html = v1Html({ userCode, tierCode, method, request, redirect })
           return {
             redirect,
-            merchantUid: request.merchant_uid,
             transferScheme: scheme,
             source: { html, baseUrl },
           }
-        })
+        }
+      )
 
       useEffect(() => {
         if (!transferScheme) return
@@ -110,13 +110,6 @@ function delegate<Q extends V1Request | CertificationRequest, R>(
           Array.isArray(response)
         )
           return fail('V1 응답을 해석할 수 없습니다.')
-        if (
-          merchantUid &&
-          'merchant_uid' in response &&
-          response.merchant_uid !== undefined &&
-          response.merchant_uid !== merchantUid
-        )
-          return
         finished.current = true
         const result =
           method === 'certification'
@@ -179,7 +172,7 @@ function delegate<Q extends V1Request | CertificationRequest, R>(
               try {
                 result = ownScheme
                   ? inicisResponse(url, completionUrl)
-                  : redirectResponse(url, completionUrl)
+                  : redirectResponse(url)
               } catch {
                 fail(sdkRedirectParseError())
                 return false
